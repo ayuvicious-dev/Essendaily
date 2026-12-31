@@ -1087,7 +1087,7 @@ const closeModal=()=>{if($('modal').contains(document.activeElement))document.ac
 const KINDS=[['t','¶','Teks'],['c','☑','Centang'],['n','1.','Angka'],['b','•','Poin'],['d','❖','Poin berlian'],['h','◉','Judul poin'],['q','❝','Kutipan'],['tb','▦','Tabel'],['tc','▦✓','Tabel centang']];
 function notes(){let n=0;$('notes').innerHTML=blocks.map((b,i)=>{n=b.k=='n'?n+1:0;const ck=(v,j)=>`<input type="checkbox" data-i="${i}" data-c="${j}" ${v?'checked':''}>`;
 if(b.r)return `<div class="tbl${b.k=='tc'?' tc':''}"><table><tr class="dcr">${b.k=='tc'?'<td></td>':''}${b.r[0].map((v,y)=>`<td><div class="dcw">${b.r[0].length>1?`<button type="button" class="dc" data-m="dc" data-i="${i}" data-y="${y}" title="Hapus kolom ${y+1}" aria-label="Hapus kolom ${y+1}">×</button>`:''}<button type="button" class="dc ic" data-m="inscol" data-i="${i}" data-y="${y}" title="Tambah kolom di kanan kolom ${y+1}" aria-label="Tambah kolom di kanan kolom ${y+1}">+</button></div></td>`).join('')}<td></td></tr>${b.r.map((row,j)=>`<tr>${b.k=='tc'?'<td>'+ck(b.c[j],j)+'</td>':''}${row.map((v,y)=>`<td><input data-i="${i}" data-r="${j}" data-y="${y}" value="${esc(v)}"></td>`).join('')}<td class="dbr"><div class="dcw"><button type="button" class="dc" data-m="delrow" data-i="${i}" data-r="${j}" title="Hapus baris ${j+1}" aria-label="Hapus baris ${j+1}">×</button><button type="button" class="dc ic" data-m="insrow" data-i="${i}" data-r="${j}" title="Tambah baris di bawah baris ${j+1}" aria-label="Tambah baris di bawah baris ${j+1}">+</button></div></td></tr>`).join('')}</table></div>`;
-return `<div class="row ln k-${b.k}${b.ind?' ind':''}">${b.k=='c'?ck(b.c,0):b.k=='t'||b.k=='q'?'':`<span class="m-${b.k}">${{t:'',n:n+'.',b:'•',d:'❖',h:'◉'}[b.k]}</span>`}<div class="g rt" contenteditable="true" role="textbox" aria-multiline="true" data-i="${i}" data-ph="${b.k=='t'?'Tulis di sini…':''}">${md(b.v)}</div></div>`}).join('');$('notes').querySelectorAll('.rt').forEach(rich)}
+return `<div class="row ln k-${b.k}${b.ind?' ind':''}">${b.k=='c'?ck(b.c,0):b.k=='t'||b.k=='q'?'':`<span class="m-${b.k}">${{t:'',n:n+'.',b:'•',d:'❖',h:'◉'}[b.k]}</span>`}<div class="g rt" contenteditable="true" role="textbox" aria-multiline="true" data-i="${i}">${md(b.v)}</div></div>`}).join('');$('notes').querySelectorAll('.rt').forEach(rich)}
 function ask(text,go){const o=document.createElement('div'),back=document.activeElement,[,judul,isi]=/^(.+?\?)\s*(.*)$/s.exec(text)||[0,text,''],aksi=/^(Reset|Impor)/.exec(text)?.[1]||(/^Perubahan/.test(text)?'Keluar':'Hapus');
 o.className='cf';o.innerHTML=`<div class="cfb" role="alertdialog" aria-modal="true" aria-labelledby="cft"><b id="cft">${judul}</b>${isi?`<p class="cfm">${isi}</p>`:''}<div class="row"><button type="button" class="btn alt" data-x="0">Batal</button><button type="button" class="btn${aksi=='Impor'?'':' rm'}" data-x="1">${aksi}</button></div></div>`;
 const tutup=()=>{o.remove();document.removeEventListener('keydown',tombol,true);if(back?.isConnected&&back.tagName=='BUTTON')back.focus()};
@@ -1478,4 +1478,41 @@ if(pdf)unduh(miPdf(c,W,H));else c.toBlob(unduh)}
 .mi footer small{font-size:9px;color:inherit}
 </style>
 
+<script>
+// Blok lintas baris di "Isi catatan": tarik mouse ke atas/bawah, lalu Ctrl+C / klik kanan > Salin
+(()=>{let asal=null,lintas=false,titik;
+const baris=()=>[...document.querySelectorAll('#notes .rt')];
+const barisDi=y=>{const a=baris();return a.find(e=>y<=e.getBoundingClientRect().bottom)||a[a.length-1]};
+const posisi=(x,y)=>{const a=baris(),el=barisDi(y),r=el.getBoundingClientRect();
+if(y<a[0].getBoundingClientRect().top)return [a[0],0];
+if(y>a[a.length-1].getBoundingClientRect().bottom||x>r.right)return [el,el.childNodes.length];
+if(x<r.left)return [el,0];
+const cy=Math.min(Math.max(y,r.top+1),r.bottom-1),p=document.caretPositionFromPoint?.(x,cy),c=p?null:document.caretRangeFromPoint?.(x,cy),n=p?p.offsetNode:c?.startContainer;
+return n&&el.contains(n)?[n,p?p.offset:c.startOffset]:[el,el.childNodes.length]};
+const pulihkan=()=>{if(!lintas)return;lintas=false;baris().forEach(e=>e.contentEditable='true')};
+document.addEventListener('pointerdown',e=>{if(e.button!==0)return;pulihkan();asal=e.pointerType=='mouse'&&e.target.closest?.('#notes .rt')||null;titik=[e.clientX,e.clientY]},true);
+document.addEventListener('mousemove',e=>{if(!asal||!(e.buttons&1)||!asal.isConnected)return;
+if(!lintas){if(barisDi(e.clientY)===asal)return;
+document.activeElement?.blur();lintas=true;baris().forEach(x=>x.contentEditable='false');titik=posisi(...titik)}
+e.preventDefault();
+const b=asal.closest('.body');if(b){const r=b.getBoundingClientRect();if(e.clientY<r.top+30)b.scrollTop-=14;else if(e.clientY>r.bottom-30)b.scrollTop+=14}
+getSelection().setBaseAndExtent(...titik,...posisi(e.clientX,e.clientY))});
+document.addEventListener('mouseup',()=>asal=null);
+document.addEventListener('keydown',e=>{if(!lintas||['Control','Meta','Shift'].includes(e.key)||(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='c')return;pulihkan();getSelection().removeAllRanges()},true);
+document.addEventListener('copy',e=>{const s=getSelection();if(!lintas||!s.rangeCount||s.isCollapsed)return;
+const g=s.getRangeAt(0),out=[];
+for(const row of document.getElementById('notes')?.children||[]){if(!g.intersectsNode(row))continue;
+const el=row.querySelector('.rt');
+if(!el){row.querySelectorAll('tr:not(.dcr)').forEach(tr=>{if(!g.intersectsNode(tr))return;const c=tr.querySelector('input[type=checkbox]');out.push((c?(c.checked?'☑ ':'☐ '):'')+[...tr.querySelectorAll('input[data-r]')].map(i=>i.value).join('\t'))});continue}
+const r=document.createRange();r.selectNodeContents(el);
+if(g.compareBoundaryPoints(Range.START_TO_START,r)>0)r.setStart(g.startContainer,g.startOffset);
+if(g.compareBoundaryPoints(Range.END_TO_END,r)<0)r.setEnd(g.endContainer,g.endOffset);
+const d=document.createElement('div');d.append(r.cloneContents());d.querySelectorAll('br').forEach(x=>x.replaceWith('\n'));
+const awal=document.createRange();awal.selectNodeContents(el);awal.setEnd(r.startContainer,r.startOffset);
+const c=row.querySelector('input[type=checkbox]'),m=row.querySelector(':scope>span');
+if(!d.textContent&&el.textContent)continue;
+out.push((awal.toString()?'':c?(c.checked?'☑ ':'☐ '):m?m.textContent+' ':'')+d.textContent)}
+e.clipboardData.setData('text/plain',out.join('\n'));e.preventDefault()});
+})();
+</script>
 </body></html>
