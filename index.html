@@ -1576,31 +1576,10 @@ m.addEventListener('focusin',cek);m.addEventListener('focusout',nanti);vv.addEve
 cek();new MutationObserver(nanti).observe(m,{childList:true,attributes:true,attributeFilter:['hidden']})})();
 </script>
 <style>
+/* HP, halaman Health: kotak lembut selebar layar, dua kotak mengisi satu layar, scroll biasa */
 @media(max-width:799px){
-body.hp #app{min-height:0;padding-bottom:0}
-body.hp #view .hg{height:var(--hgh);overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;grid-auto-rows:calc((100% - 10px)/2);row-gap:10px;scrollbar-width:none}
-body.hp #view .hg::-webkit-scrollbar{display:none}
-body.hp #view .hg::after{content:""}
-body.hp #view .hc{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:12px 14px;gap:6px;min-height:0;overflow-y:auto}
-body.hp #view .hc:nth-child(odd){scroll-snap-align:start;scroll-snap-stop:always}
-body.hp .hc>*{flex-shrink:0}
-body.hp .hc .ch{flex:1 1 36px;height:auto;min-height:36px;margin-top:14px}
-body.hp .hc .hv b{font-size:24px}
-body.hp .hc .hin{height:40px}
-body.hp .hc .hb{min-height:40px}
-body.hp .rg div{padding:6px 0}
-body.hp .cy>div{gap:3px}
-body.hp .cy b{width:28px;font-size:13px}
+#view .hg{row-gap:12px}
+#view .hg>.hc{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:14px 16px;margin:0 -6px;min-height:calc((100svh - 275px)/2)}
 }
 </style>
-<script>
-// HP, halaman Health: satu layar berisi tepat dua kartu, geser untuk pasangan berikutnya
-(()=>{const v=document.getElementById('view'),nav=document.getElementById('nav'),hp=matchMedia('(max-width:799px)');if(!v||!nav)return;let pos=0;
-const atur=()=>{const g=v.querySelector('.hg'),on=hp.matches&&!!g;document.body.classList.toggle('hp',on);if(!on)return;
-scrollTo(0,0);const add=nav.querySelector('.add svg'),bawah=Math.min(nav.getBoundingClientRect().top,add?add.getBoundingClientRect().top:1e9);
-g.style.setProperty('--hgh',Math.max(420,bawah-g.getBoundingClientRect().top-6)+'px');g.scrollTop=pos};
-v.addEventListener('scroll',e=>{if(e.target.classList?.contains('hg'))pos=e.target.scrollTop},true);
-new MutationObserver(atur).observe(v,{childList:true});
-addEventListener('resize',()=>{if(!document.activeElement?.matches('input'))atur()});atur()})();
-</script>
 </body></html>
