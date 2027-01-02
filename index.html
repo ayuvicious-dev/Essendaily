@@ -85,7 +85,7 @@ body{font-weight:500}input,select,.opts{font-weight:500}#f label,.btn,nav button
 #modal #f .kr{gap:6px;margin-bottom:8px;align-items:flex-end}
 #modal #f .kr label{margin-bottom:0}
 #modal #f .kr>.row{margin:0;gap:6px;flex-wrap:nowrap}
-#modal #f .bar [data-salin]{padding:0 10px;font-weight:700}
+#modal #f .bar [data-salin]{flex:0 0 auto;width:auto;padding:0 10px;font-weight:700}
 #modal #f .tg,#modal #f .kr .tg{height:30px;min-width:30px;margin:0;font-size:13px;border-radius:9px}
 #modal #f .dw{margin:3px 0 0}
 #modal #f .dw .dti{height:30px;padding:0 30px 0 10px}
@@ -167,7 +167,7 @@ nav{z-index:10}
 .rk{display:flex;justify-content:space-between;align-items:center;gap:10px}.rk h3{font-size:18px}.rk strong{font-size:34px;color:var(--k)}
 .rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}.rg div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:13px;color:var(--mu)}.rg b{color:var(--tx);font-size:14px}
 .ifb{position:relative;margin-top:20px;height:18px;border-radius:9px;background:color-mix(in srgb,var(--k) 15%,transparent)}.ifb u{position:absolute;top:0;bottom:0;background:var(--k);border-radius:9px}.ifb i{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:3px solid #0b2545}.ifb span{position:absolute;bottom:22px;transform:translateX(-50%);font-size:12px;font-weight:800;font-style:normal}
-.ifm{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu)}.ifm input{flex:1;width:0;min-width:0;box-sizing:border-box;margin:0;font-size:16px;text-align:center}.ifm input::-webkit-calendar-picker-indicator{display:none}
+.ifg{display:contents}.ifm{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu)}.ifm label{position:relative;flex:1;min-width:0}.ifm input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;min-width:0;box-sizing:border-box;margin:0;padding:0 8px;font-size:16px;text-align:center}.ifm input::-webkit-date-and-time-value{text-align:center}.ifm label:not(.isi)::after{content:attr(data-p);position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.ifm label:not(.isi) input:not(:focus){color:transparent}.ifm input::-webkit-calendar-picker-indicator{display:none}
 .ifs{display:flex;justify-content:space-between;font-size:11px;color:var(--mu)}
 .lg{display:flex;flex-wrap:wrap;gap:4px 10px;margin-left:auto;font-size:12px}.lg span::before,.cy i{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:4px}
 .cy>div{display:flex;flex-direction:column;align-items:center;gap:6px}.cy b{display:grid;place-items:center;width:32px;aspect-ratio:1;border-radius:50%;color:var(--tx);font-size:15px}.cy .now b{background:#0b2545;color:#fff}.dark .cy .now b{background:#e8eefb;color:#0b2545}.cy i{margin:0;background:var(--c,transparent)}
@@ -828,7 +828,7 @@ box.onclick=e=>{if(e.target.closest('#madd'))tambah();else if(e.target.closest('
 // jangan gambar ulang bila isinya sama, supaya fokus input tidak hilang
 const smartSame=()=>{const box=$('sv'),n=N.notes[nd.n];return tab=='note'&&!nd.m&&!!n&&box?.dataset.id==nd.n&&(box.contains(document.activeElement)&&document.activeElement.tagName=='INPUT'||JSON.stringify(lines(n).map(ln))==JSON.stringify(bud.map(ln)))};
 function noteMenu(id){const n=N.notes[id];if(!n)return;
-$('modal').innerHTML=`<div id="f" class="rc nmn"><header2><b>Catatan</b><button type="button" class="i" data-m="close" aria-label="Tutup">✕</button></header2><div class="body"><label>Nama catatan<input id="nnm" maxlength="100" value="${esc(n.title)}"></label><label style="margin-top:10px">Folder<select id="nfd">${nopts(n.type,n.folder||'')}</select></label><button type="button" class="btn alt" id="ndup" style="width:100%;margin-top:10px">Duplikat catatan</button></div><footer><button type="button" class="btn alt rm" id="ndel2">Hapus</button><button type="button" class="btn alt" data-m="close">Batal</button><button type="button" class="btn" id="nren">Simpan</button></footer></div>`;
+$('modal').innerHTML=`<div id="f" class="rc nmn"><header2><b>Catatan</b><button type="button" class="i" data-m="close" aria-label="Tutup">✕</button></header2><div class="body"><label>Nama catatan<input id="nnm" maxlength="100" value="${esc(n.title)}"></label><label style="margin-top:10px">Folder<select id="nfd">${nopts(n.type,n.folder||'')}</select></label></div><footer><button type="button" class="btn alt rm" id="ndel2">Hapus</button><button type="button" class="btn alt" id="ndup">Duplikat</button><button type="button" class="btn" id="nren">Simpan</button></footer></div>`;
 const save=()=>{const t=$('nnm').value.trim();if(!t)return $('nnm').focus();nsave({notes:{[id]:{...N.notes[id],title:t,folder:$('nfd').value}}});closeModal();render()};
 $('nren').onclick=save;
 // duplikat: isi disalin utuh; nama yang tidak diubah diberi tambahan "(salinan)"
@@ -985,9 +985,12 @@ function ifOk(d){const x=hd(d);if(!x.m1||!x.m2)return false;const p=plan(d),s=mn
 function ifChart(){const days=last7(),done=Object.keys(H.days).filter(ifOk),base=done.filter(d=>d<days[0]).length;
 return chart(days.map(d=>done.filter(k=>k>=days[0]&&k<=d).length),v=>v+base,true,88)}
 function ifInfo(){const x=hd(today());
-return `${ifChart()}<div class="ifm"><span>Makan</span>${[['m1','Mulai makan'],['m2','Akhir makan']].map(([k,l])=>`<input type="time" id="in-${k}" class="hin" aria-label="${l}" title="${l}" value="${x[k]||''}">`).join('<span>-</span>')}</div>`}
+return `<div class="ifg">${ifChart()}</div><div class="ifm"><span>Makan</span>${[['m1','Mulai'],['m2','Akhir']].map(([k,l])=>`<label class="${x[k]?'isi':''}" data-p="${l}"><input type="time" id="in-${k}" class="hin" aria-label="${l} makan" data-v="${x[k]||''}"></label>`).join('<span>-</span>')}</div>`}
 // jam makan tersimpan otomatis; jeda singkat agar ketikan jam & menit selesai dulu
-const mealT={};function autoMeal(e){const i=e.target,k=i.id.slice(3);if(k!='m1'&&k!='m2')return;const v=i.value,d=today();clearTimeout(mealT[k]);mealT[k]=setTimeout(()=>hday({[k]:v||del()},d),1200)}
+// Nilai diisi lewat properti (bukan atribut value) agar tombol Reset pemilih jam iPhone benar-benar mengosongkan
+const mealT={},isMeal=i=>!!i&&(i.id=='in-m1'||i.id=='in-m2');
+function simpanJam(i){const k=i.id.slice(3),v=i.value;clearTimeout(mealT[k]);if(v==i.dataset.v)return;i.dataset.v=v;hday({[k]:v||del()},today())}
+function autoMeal(e){const i=e.target;if(!isMeal(i))return;i.parentNode.classList.toggle('isi',!!i.value);const k=i.id.slice(3);clearTimeout(mealT[k]);mealT[k]=setTimeout(()=>simpanJam(i),800)}
 function health(){const t=today(),c=cfg(),x=hd(t),w=weight(),cy=cycle(),q=fast(),days=last7();
 const air=x.air||0,burn=x.burn||0,cal=x.cal||0,pee=(x.pee||[]).length,pup=x.pup||[];
 const total=Math.round((pc(air,c.water)+pc(burn,c.burn)+pc(cal,c.cal))/3);
@@ -1033,8 +1036,9 @@ else if(a=='count')hday({[k]:firebase.firestore.FieldValue.arrayUnion(Date.now()
 else if(a=='period'){if(k=='he'&&!cycle().last)return alert('Catat "Mulai haid" terlebih dahulu.');hday({[k]:true})}
 else if(a=='goal')goalDlg(k);
 else if(a=='ifinfo')ifDlg();
-else if(a=='reset')ask('Reset data hari ini?',()=>hday(Object.fromEntries(RS[k].map(f=>[f,del()]))))});
-$('view').addEventListener('change',autoMeal);
+else if(a=='reset'&&(document.activeElement?.blur(),1))ask('Reset data hari ini?',()=>hday(Object.fromEntries(RS[k].map(f=>[f,del()]))))});
+$('view').addEventListener('change',autoMeal);$('view').addEventListener('input',autoMeal);
+$('view').addEventListener('focusout',e=>{const i=e.target;if(!isMeal(i))return;if(i.isConnected)simpanJam(i);setTimeout(()=>{if(tab=='health'&&!isMeal(document.activeElement)&&!document.querySelector('.cf'))render()},300)});
 $('view').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.classList.contains('hin')&&e.target.dataset.k){e.preventDefault();record(e.target.dataset.k)}});
 // data dari file backup disaring sebelum disimpan
 function cleanHealth(h){const out={cfg:{},days:{}},c=h.cfg||{};
@@ -1047,8 +1051,11 @@ for(const k of ['m1','m2'])if(isT(x[k]))y[k]=x[k];
 for(const k of ['hs','he'])if(x[k]===true)y[k]=true;out.days[d]=y}return out}
 // perbarui hitungan waktu tiap menit
 setInterval(()=>{if(tab=='health'&&!document.hidden&&!document.querySelector('.cf')&&!document.activeElement?.classList.contains('hin'))render()},6e4);
-function render(){if(tab!='note')unlocked.clear();else if($('modal').hidden)relock();if(smartSame())return;const keep=[...$('view').querySelectorAll('.hin')].map(i=>[i.id,i.value,i===document.activeElement,i.type]);
-$('view').innerHTML=(['flex','health','set','late'].includes(tab)?'<div class="kp"><div class="kpg"></div></div>':'')+V[tab]();if(tab=='health')keep.forEach(([id,v,f,type])=>{const i=$(id);if(!i)return;if(f||(type!='time'&&v))i.value=v;if(f)i.focus({preventScroll:true})});combo($('view'));katBaru();smartBind();$('ttl').textContent={home:'Dashboard',cal:'Kalender',add:'Tambah',late:'Terlewat',flex:'Fleksibel',note:'Note',health:'Health',set:'Pengaturan'}[tab];$('nav').innerHTML=NAV.map(([k,l,p])=>`<button data-t="${k}" class="${k} ${k==tab?'on':''}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${l}</button>`).join('')}
+function render(){if(tab!='note')unlocked.clear();else if($('modal').hidden)relock();if(smartSame())return;
+// pemilih jam sedang terbuka: jangan bangun ulang kartunya, cukup perbarui grafik
+const aj=document.activeElement;if(tab=='health'&&isMeal(aj)&&$('view').contains(aj)){const g=$('view').querySelector('.ifg');if(g)g.innerHTML=ifChart();return}
+const keep=[...$('view').querySelectorAll('.hin')].map(i=>[i.id,i.value,i===document.activeElement,i.type]);
+$('view').innerHTML=(['flex','health','set','late'].includes(tab)?'<div class="kp"><div class="kpg"></div></div>':'')+V[tab]();$('view').querySelectorAll('input[data-v]').forEach(i=>i.value=i.dataset.v);if(tab=='health')keep.forEach(([id,v,f,type])=>{const i=$(id);if(!i)return;if(f||(type!='time'&&v))i.value=v;if(f)i.focus({preventScroll:true})});combo($('view'));katBaru();smartBind();$('ttl').textContent={home:'Dashboard',cal:'Kalender',add:'Tambah',late:'Terlewat',flex:'Fleksibel',note:'Note',health:'Health',set:'Pengaturan'}[tab];$('nav').innerHTML=NAV.map(([k,l,p])=>`<button data-t="${k}" class="${k} ${k==tab?'on':''}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${l}</button>`).join('')}
 const theme=d=>{document.body.classList.toggle('dark',d);try{localStorage.ed=d?'1':''}catch(e){}};try{theme(!!localStorage.ed)}catch(e){}
 let edT,edTap='';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-ck],[data-ed],[data-rm],[data-a],[data-delcat],[data-nv]');if(!b)return;const s=b.dataset;
@@ -1193,6 +1200,14 @@ document.addEventListener('pointerdown',()=>pilihSemua(false));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-salin]');if(!b)return;const tx=plain(blocks);if(!tx.trim())return;
 const ok=()=>{b.textContent='Tersalin ✓';setTimeout(()=>b.textContent='Salin',1500)},fb=()=>{const ta=document.createElement('textarea');ta.value=tx;ta.readOnly=true;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,tx.length);if(document.execCommand('copy'))ok();else b.textContent='Gagal';ta.remove()};
 if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(tx).then(ok,fb);else fb()});
+// HP: "Select All" bawaan hanya memblok satu baris, jadi tandai semua baris dan salin seluruh catatan.
+// Penanda ini hanya untuk Salin (mengetik atau Cut tetap berlaku pada baris itu saja).
+let salinSemua=false;
+if(matchMedia('(pointer:coarse)').matches){
+document.addEventListener('selectionchange',()=>{const g=getSelection(),n=g.anchorNode,el=(n?.nodeType==3?n.parentElement:n)?.closest?.('#notes .rt'),rapi=t=>t.replace(/\s+/g,'');
+const on=!!el&&!g.isCollapsed&&!!rapi(el.innerText)&&rapi(g.toString())==rapi(el.innerText);
+if(on!=salinSemua){salinSemua=on;$('notes')?.classList.toggle('all',on)}});
+document.addEventListener('copy',e=>{if(!salinSemua||!$('notes')?.contains(getSelection().anchorNode))return;e.clipboardData.setData('text/plain',plain(blocks));e.preventDefault()})}
 // HP: tekan lama di catatan -> tombol "Salin semua" (teks, centang, tabel)
 const teksCatatan=box=>box.id=='notes'?plain(blocks):[...box.querySelectorAll('.ln,tr')].map(el=>{const c=el.querySelector('input[type=checkbox]'),m=c?(c.checked?'☑ ':'☐ '):'';
 if(el.tagName=='TR')return m+[...el.cells].filter(td=>!td.querySelector('input[type=checkbox]')).map(td=>td.innerText.trim()).join('\t');
@@ -1203,7 +1218,7 @@ function tombolSalin(box){tutupSalin();const tx=teksCatatan(box);if(!tx.trim())r
 b.onclick=()=>{const ok=()=>{b.textContent='Tersalin ✓';setTimeout(()=>b.remove(),1200)},fb=()=>{const ta=document.createElement('textarea');ta.value=tx;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();if(document.execCommand('copy'))ok();else b.textContent='Gagal menyalin';ta.remove()};
 if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(tx).then(ok,fb);else fb()};
 document.body.appendChild(b);setTimeout(()=>b.remove(),6000)}
-document.addEventListener('touchstart',e=>{clearTimeout(tl);tlOn=false;if(e.target.closest('#salin'))return;tutupSalin();const box=e.target.closest('.rn,#notes');if(!box||e.touches.length>1)return;
+document.addEventListener('touchstart',e=>{clearTimeout(tl);tlOn=false;if(e.target.closest('#salin'))return;tutupSalin();const box=e.target.closest('.rn');if(!box||e.touches.length>1)return;
 tlXY=[e.touches[0].clientX,e.touches[0].clientY];tl=setTimeout(()=>{tlOn=true;tombolSalin(box)},500)},{passive:true});
 document.addEventListener('touchmove',e=>{if(tlXY&&Math.hypot(e.touches[0].clientX-tlXY[0],e.touches[0].clientY-tlXY[1])>10)clearTimeout(tl)},{passive:true});
 document.addEventListener('touchend',e=>{clearTimeout(tl);if(tlOn&&e.cancelable&&!e.target.closest('#notes'))e.preventDefault();tlOn=false},{passive:false});
@@ -1538,8 +1553,9 @@ e.clipboardData.setData('text/plain',out.join('\n'));e.preventDefault()});
 })();
 </script>
 <style>
-#modal.kb{top:var(--vt);bottom:auto;height:var(--vh);padding:0;place-items:start center}
-#modal.kb #f{height:var(--vh)!important;max-height:var(--vh)!important;border-radius:0}
+#modal #f.nmn footer{gap:6px;padding-left:12px;padding-right:12px}#modal #f.nmn footer .btn{flex:1;min-width:0}
+#modal.kb{top:var(--vt);bottom:auto;height:var(--vh);padding:8px 28px;place-items:center}
+#modal.kb #f{height:100%!important;max-height:100%!important;border-radius:26px}
 #modal.kb #f header2{padding:6px 16px 2px;font-size:15px}
 #modal.kb #f .body{scroll-padding-top:46px}
 #modal.kb #f .cat>label{display:none}
@@ -1549,11 +1565,13 @@ e.clipboardData.setData('text/plain',out.join('\n'));e.preventDefault()});
 <script>
 // HP: saat mengetik, dialog catatan mengikuti area di atas keyboard agar bilah alat tetap terlihat
 (()=>{const m=document.getElementById('modal'),vv=window.visualViewport;if(!m||!vv||!matchMedia('(pointer:coarse)').matches)return;
-let t;const cek=()=>{const a=document.activeElement,on=!!(a&&m.contains(a)&&a.closest('#notes,.cat'));
+// aktif hanya bila keyboard benar-benar terbuka (tinggi layar terlihat menyusut jauh)
+let t,penuh=0,lebar=0;const cek=()=>{const a=document.activeElement,w=window.innerWidth;if(w!=lebar){lebar=w;penuh=0}penuh=Math.max(penuh,window.innerHeight,vv.height);
+const on=!!(a&&m.contains(a)&&a.closest('#notes,.cat'))&&penuh-vv.height>150;
 m.style.setProperty('--vh',vv.height+'px');m.style.setProperty('--vt',vv.offsetTop+'px');
 const baru=on&&!m.classList.contains('kb');m.classList.toggle('kb',on);if(baru)setTimeout(()=>a.scrollIntoView({block:'nearest'}),350)};
 const nanti=()=>{clearTimeout(t);t=setTimeout(cek,250)};
 m.addEventListener('focusin',cek);m.addEventListener('focusout',nanti);vv.addEventListener('resize',cek);vv.addEventListener('scroll',cek);
-new MutationObserver(nanti).observe(m,{childList:true,attributes:true,attributeFilter:['hidden']})})();
+cek();new MutationObserver(nanti).observe(m,{childList:true,attributes:true,attributeFilter:['hidden']})})();
 </script>
 </body></html>
