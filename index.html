@@ -168,6 +168,7 @@ nav{z-index:10}
 .rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}.rg div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:13px;color:var(--mu)}.rg b{color:var(--tx);font-size:14px}
 .ifb{position:relative;margin-top:20px;height:18px;border-radius:9px;background:color-mix(in srgb,var(--k) 15%,transparent)}.ifb u{position:absolute;top:0;bottom:0;background:var(--k);border-radius:9px}.ifb i{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:3px solid #0b2545}.ifb span{position:absolute;bottom:22px;transform:translateX(-50%);font-size:12px;font-weight:800;font-style:normal}
 .ifg{display:contents}.ifm{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu)}.ifm label{position:relative;flex:1;min-width:0}.ifm input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;min-width:0;box-sizing:border-box;margin:0;padding:0 8px;font-size:16px;text-align:center}.ifm input::-webkit-date-and-time-value{text-align:center}.ifm label:not(.isi)::after{content:attr(data-p);position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.ifm label:not(.isi) input:not(:focus){color:transparent}.ifm input::-webkit-calendar-picker-indicator{display:none}
+@media(pointer:coarse){.ifm input{display:flex;align-items:center;justify-content:center;padding:0;line-height:38px}.ifm input::-webkit-date-and-time-value{margin:0 auto;height:38px;min-height:0;line-height:38px;text-align:center}}
 .ifs{display:flex;justify-content:space-between;font-size:11px;color:var(--mu)}
 .lg{display:flex;flex-wrap:wrap;gap:4px 10px;margin-left:auto;font-size:12px}.lg span::before,.cy i{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:4px}
 .cy>div{display:flex;flex-direction:column;align-items:center;gap:6px}.cy b{display:grid;place-items:center;width:32px;aspect-ratio:1;border-radius:50%;color:var(--tx);font-size:15px}.cy .now b{background:#0b2545;color:#fff}.dark .cy .now b{background:#e8eefb;color:#0b2545}.cy i{margin:0;background:var(--c,transparent)}
@@ -1573,5 +1574,33 @@ const baru=on&&!m.classList.contains('kb');m.classList.toggle('kb',on);if(baru)s
 const nanti=()=>{clearTimeout(t);t=setTimeout(cek,250)};
 m.addEventListener('focusin',cek);m.addEventListener('focusout',nanti);vv.addEventListener('resize',cek);vv.addEventListener('scroll',cek);
 cek();new MutationObserver(nanti).observe(m,{childList:true,attributes:true,attributeFilter:['hidden']})})();
+</script>
+<style>
+@media(max-width:799px){
+body.hp #app{min-height:0;padding-bottom:0}
+body.hp #view .hg{height:var(--hgh);overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;grid-auto-rows:calc((100% - 10px)/2);row-gap:10px;scrollbar-width:none}
+body.hp #view .hg::-webkit-scrollbar{display:none}
+body.hp #view .hg::after{content:""}
+body.hp #view .hc{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:12px 14px;gap:6px;min-height:0;overflow-y:auto}
+body.hp #view .hc:nth-child(odd){scroll-snap-align:start;scroll-snap-stop:always}
+body.hp .hc>*{flex-shrink:0}
+body.hp .hc .ch{flex:1 1 36px;height:auto;min-height:36px;margin-top:14px}
+body.hp .hc .hv b{font-size:24px}
+body.hp .hc .hin{height:40px}
+body.hp .hc .hb{min-height:40px}
+body.hp .rg div{padding:6px 0}
+body.hp .cy>div{gap:3px}
+body.hp .cy b{width:28px;font-size:13px}
+}
+</style>
+<script>
+// HP, halaman Health: satu layar berisi tepat dua kartu, geser untuk pasangan berikutnya
+(()=>{const v=document.getElementById('view'),nav=document.getElementById('nav'),hp=matchMedia('(max-width:799px)');if(!v||!nav)return;let pos=0;
+const atur=()=>{const g=v.querySelector('.hg'),on=hp.matches&&!!g;document.body.classList.toggle('hp',on);if(!on)return;
+scrollTo(0,0);const add=nav.querySelector('.add svg'),bawah=Math.min(nav.getBoundingClientRect().top,add?add.getBoundingClientRect().top:1e9);
+g.style.setProperty('--hgh',Math.max(420,bawah-g.getBoundingClientRect().top-6)+'px');g.scrollTop=pos};
+v.addEventListener('scroll',e=>{if(e.target.classList?.contains('hg'))pos=e.target.scrollTop},true);
+new MutationObserver(atur).observe(v,{childList:true});
+addEventListener('resize',()=>{if(!document.activeElement?.matches('input'))atur()});atur()})();
 </script>
 </body></html>
