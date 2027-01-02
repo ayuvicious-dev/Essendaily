@@ -1003,8 +1003,8 @@ const meter=(k,col,title,icon,val,target,unit,ph,key)=>card(k,col,title,icon,`<d
 const count=(k,col,title,icon,n,note='')=>card(k,col,title,icon,`<div class="hv"><b>${n}</b>kali hari ini</div>${note}${chart(series(d=>(d[k]||[]).length))}<button type="button" class="hb full" data-h="count" data-k="${k}">+ Catat ${k}</button>`);
 // garis waktu puasa
 const a=q.s/14.4,b=Math.min(q.end,1440)/14.4,wrap=q.end>1440?`<u style="left:0;width:${(q.end-1440)/14.4}%"></u>`:'',n=nowM();
-const mon=add(t,-((new Date(t+'T12:00').getDay()+6)%7));
-const week=[0,1,2,3,4,5,6].map(i=>{const d=add(mon,i),p=cy.phase(d);return `<div class="${d==t?'now':''}"><span>${dname(d)}</span><b>${+d.slice(8)}</b><i style="--c:${PH[p]||'transparent'}" title="${p}"></i></div>`}).join('');
+// fase hari ini; di luar haid, masa subur, ovulasi, dan luteal = folikuler
+const ph=cy.last?cy.phase(t):'',fase=!cy.last?['-','var(--mu)']:cy.left<0?['Menunggu haid','var(--mu)']:({haid:['Haid',PH.haid],subur:['Masa subur',PH.subur],ovu:['Ovulasi',PH.ovu],luteal:['Luteal',PH.luteal]}[ph]||['Folikuler','var(--tx)']);
 return `<div class="hg">
 <section class="hc wide"><div class="rk"><h3>Progres target hari ini</h3><strong>${total}%</strong></div>${bar(total).replace(/<b>.*<\/b>/,'')}<div class="rg">${rk.map(([l,v])=>`<div>${l}<b>${v}</b></div>`).join('')}</div></section>
 ${card('w','#0f766e','Berat badan','M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM8 10a5 5 0 018 0M12 11l1.500-2.500',`<div class="hv"><b>${w.cur?kg(w.cur):'-'}</b>kg${w.date?` (${fd(w.date).slice(0,5)})`:''}${goal('w',c.wt?'target '+kg(c.wt):'atur target')}</div>${bar(w.pct)}${chart(series(d=>d.w||null),kg,false)}${entry('in-w','00,00 kg','w')}`)}
@@ -1014,7 +1014,7 @@ ${count('pup','#92400e','Pup','M7 20h10a3 3 0 001-5.800A3 3 0 0016 9.500c0-3-2-4
 ${meter('burn','#ea580c','Olahraga','M3 12h4l3-8 4 16 3-8h4',burn,c.burn,'kkal terbakar','kkal terbakar','burn')}
 ${meter('cal','#15803d','Kalori','M12 7c-5-3-8 1-7 6s4 9 7 7c3 2 6-2 7-7s-2-9-7-6zM12 7c0-2 1-4 3-4',cal,c.cal,'kkal','kkal','cal')}
 ${card('if','#4f46e5','Puasa IF','M12 6a8 8 0 100 16 8 8 0 000-16M12 10v4l2 2M9 2h6',`<div class="hv"><b>${q.w}</b>${q.start} - ${hm(q.end)}<button type="button" class="tl" data-h="ifinfo">info jadwal</button></div><div class="ifb"><u style="left:${a}%;width:${b-a}%"></u>${wrap}<i style="left:${n/14.4}%"></i><span style="left:${Math.max(6,a)}%">${q.start}</span><span style="left:${Math.min(94,Math.max(b,a+18))}%">${hm(q.end)}</span></div><div class="ifs"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>${ifInfo()}`)}
-${card('cy','#db2777','Siklus','M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',`<div class="hv">${cy.last?(cy.left>0?`<b>${cy.left}</b>hari lagi`:cy.left==0?'<b>Hari ini</b>':`<b>${-cy.left}</b>hari terlambat`):'<b>-</b>belum ada data'}${goal('cy','atur siklus')}</div><div class="lg">${[['haid','Haid'],['subur','Subur'],['ovu','Ovulasi'],['luteal','Luteal']].map(([k,l])=>`<span style="--c:${PH[k]}">${l}</span>`).join('')}</div>${bar(cy.pct)}<div class="wk cy">${week}</div><div class="ha eq" style="margin-top:auto"><button type="button" class="hb" data-h="period" data-k="hs">+ Mulai haid</button><button type="button" class="hb" data-h="period" data-k="he">Selesai haid</button></div>`)}
+${card('cy','#db2777','Siklus','M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',`<div class="hv">${cy.last?(cy.left>0?`<b>${cy.left}</b>hari lagi`:cy.left==0?'<b>Hari ini</b>':`<b>${-cy.left}</b>hari terlambat`):'<b>-</b>belum ada data'}${goal('cy','atur siklus')}</div><div class="hs">Fase hari ini<b style="display:block;font-size:26px;color:${fase[1]}">${fase[0]}</b></div>${bar(cy.pct)}<div class="ha eq" style="margin-top:auto"><button type="button" class="hb" data-h="period" data-k="hs">+ Mulai haid</button><button type="button" class="hb" data-h="period" data-k="he">Selesai haid</button></div>`)}
 </div>`}
 // dialog kecil: target, jadwal IF, siklus
 function dialog(title,body,save){const o=document.createElement('div');o.className='cf';o.innerHTML=`<div class="cfb"><b>${title}</b>${body}<div class="row"><button type="button" class="btn alt" data-x="0">Batal</button><button type="button" class="btn" data-x="1">Simpan</button></div></div>`;o.onclick=e=>{const v=e.target.dataset.x;if(v==null&&e.target!==o)return;if(v=='1')save(n=>o.querySelector(`[name="${n}"]`).value);o.remove()};document.body.appendChild(o)}
@@ -1576,10 +1576,17 @@ m.addEventListener('focusin',cek);m.addEventListener('focusout',nanti);vv.addEve
 cek();new MutationObserver(nanti).observe(m,{childList:true,attributes:true,attributeFilter:['hidden']})})();
 </script>
 <style>
-/* HP, halaman Health: kotak lembut selebar layar, dua kotak mengisi satu layar, scroll biasa */
+/* Halaman Health: kotak lembut semi-transparan (HP & desktop); di HP dua kotak mengisi satu layar */
+#view .hg{row-gap:12px;column-gap:16px}
+#view .hg>.hc{background:color-mix(in srgb,var(--card) 45%,transparent);border:1px solid var(--ln);border-radius:22px;padding:16px;margin:0}
 @media(max-width:799px){
-#view .hg{row-gap:12px}
-#view .hg>.hc{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:14px 16px;margin:0 -6px;min-height:calc((100svh - 275px)/2)}
+#view .hg>.hc{padding:14px 16px;margin:0 -6px;min-height:calc((100svh - 275px)/2)}
 }
+</style>
+<style>
+/* judul & garis progres yang menempel di atas: tutup celah atas, samping, dan bawah agar isi tidak bocor saat digulir */
+#main header::before,#view .kp::before{content:"";position:absolute;z-index:-1;left:-18px;right:-18px;background:var(--bg);pointer-events:none}
+#main header::before{top:-60px;bottom:-3px}
+#view .kp::before{top:-4px;bottom:-2px}
 </style>
 </body></html>
